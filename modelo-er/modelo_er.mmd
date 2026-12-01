@@ -1,0 +1,20 @@
+erDiagram
+    GENEROS ||--o{ JOGOS : "classifica"
+    PLATAFORMAS ||--o{ JOGOS : "roda em"
+    GENEROS {
+        SERIAL id PK
+        VARCHAR_40 nome UK "NOT NULL"
+    }
+    PLATAFORMAS {
+        SERIAL id PK
+        VARCHAR_40 nome UK "NOT NULL"
+        VARCHAR_40 fabricante "NOT NULL"
+    }
+    JOGOS {
+        SERIAL id PK
+        VARCHAR_100 nome "NOT NULL"
+        INTEGER ano_lancamento "1950 a 2100"
+        NUMERIC_8_2 preco ">= 0"
+        INTEGER genero_id FK "-> generos.id"
+        INTEGER plataforma_id FK "-> plataformas.id"
+    }

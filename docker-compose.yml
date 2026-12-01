@@ -1,0 +1,35 @@
+# Sobe os dois bancos da aplicação: PostgreSQL (relacional) e MongoDB (não relacional).
+# Na primeira vez, cada container roda o script da sua pasta *-initdb.d:
+#   sql/criar_banco.sql     -> cria as tabelas e os dados no PostgreSQL
+#   mongo/criar_colecao.js  -> cria a coleção, a validação, os índices e os dados no MongoDB
+# Usuário e senha vêm do arquivo .env (copiado de env.exemplo).
+# Portas 5433 e 27018 para não brigar com um PostgreSQL ou MongoDB já instalado na máquina.
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: bd2-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:8
+    container_name: bd2-mongo
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    ports:
+      - "27018:27017"
+    volumes:
+      - ./mongo:/docker-entrypoint-initdb.d:ro
+      - mongodata:/data/db
+
+volumes:
+  pgdata:
+  mongodata:
