@@ -1,9 +1,3 @@
-"""Catálogo de Jogos - Atividade Final de Banco de Dados II.
-
-PostgreSQL: jogos, gêneros e plataformas (relacional)
-MongoDB:    avaliações dos jogadores (não relacional)
-Execute com: python main.py
-"""
 import psycopg2
 from pymongo.errors import PyMongoError
 
@@ -55,7 +49,7 @@ def main():
             else:
                 print("Opção inválida.")
         except psycopg2.Error as erro:
-            pg.rollback()  # desfaz a operação que falhou
+            pg.rollback()
             print(f"Erro no PostgreSQL: {erro}")
         except PyMongoError as erro:
             print(f"Erro no MongoDB: {erro}")

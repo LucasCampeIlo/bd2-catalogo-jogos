@@ -1,21 +1,9 @@
-"""Funcionalidades que usam os DOIS bancos ao mesmo tempo.
-
-PostgreSQL: jogo, gênero, plataforma e preço (JOIN)
-        +
-MongoDB:    avaliações (média, quantidade, tags)
-        ↓
-Aplicação junta tudo pelo id do jogo
-"""
 from avaliacoes import buscar_do_jogo, mostrar_avaliacoes, estrelas
 from jogos import buscar_jogos, buscar_jogo, mostrar_jogos
 from utils import ler_int, moeda
 
 
 def medias_por_jogo(mongo):
-    """Aggregate no MongoDB: agrupa por jogo_id e calcula média e quantidade.
-
-    Devolve um dicionário {jogo_id: {"media": ..., "qtd": ..., "recomendam": ...}}.
-    """
     pipeline = [
         {"$group": {
             "_id": "$jogo_id",
@@ -31,9 +19,8 @@ def medias_por_jogo(mongo):
 
 
 def ranking(pg, mongo):
-    """Ranking dos jogos: dados do PostgreSQL + avaliação média do MongoDB."""
-    jogos = buscar_jogos(pg)       # PostgreSQL (SELECT com JOIN)
-    medias = medias_por_jogo(mongo)  # MongoDB (aggregate)
+    jogos = buscar_jogos(pg)
+    medias = medias_por_jogo(mongo)
 
     linhas = []
     for jogo in jogos:
@@ -42,7 +29,6 @@ def ranking(pg, mongo):
         qtd = dados["qtd"] if dados else 0
         linhas.append((jogo, media, qtd))
 
-    # maior média primeiro; jogos sem avaliação vão para o fim
     linhas.sort(key=lambda linha: (linha[1] is None, -(linha[1] or 0), -linha[2]))
 
     print("\n===== Ranking: PostgreSQL + MongoDB =====")
@@ -68,7 +54,6 @@ def tags_mais_citadas(mongo, id_jogo):
 
 
 def detalhes(pg, mongo):
-    """Ficha completa de um jogo: cadastro (PostgreSQL) + avaliações (MongoDB)."""
     id_jogo = ler_int("\nId do jogo: ", 1, 2_000_000_000)
     jogo = buscar_jogo(pg, id_jogo)
     if jogo is None:

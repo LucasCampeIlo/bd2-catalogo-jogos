@@ -1,14 +1,9 @@
-"""Jogos no PostgreSQL: cadastrar, listar (com JOIN), alterar e excluir.
-
-As queries são parametrizadas (%s) e toda alteração termina com commit().
-"""
 from datetime import date
 
 from utils import ler_texto, ler_int, ler_float, confirmar, moeda
 
 ANO_MAXIMO = date.today().year + 2
 
-# JOIN: junta cada jogo com o nome do gênero e o nome da plataforma
 SQL_JOGOS = """
     SELECT j.id, j.nome, j.ano_lancamento, j.preco,
            j.genero_id, g.nome AS genero,
@@ -26,7 +21,6 @@ def buscar_jogos(pg):
 
 
 def buscar_jogo(pg, id_jogo):
-    """Devolve o jogo (com gênero e plataforma) ou None."""
     with pg.cursor() as cursor:
         cursor.execute(SQL_JOGOS + " WHERE j.id = %s", (id_jogo,))
         return cursor.fetchone()
@@ -47,9 +41,8 @@ def mostrar_jogos(jogos):
 
 
 def escolher(pg, tabela, titulo, padrao=None):
-    """Mostra os gêneros ou as plataformas e lê um id que exista (chave estrangeira)."""
     with pg.cursor() as cursor:
-        cursor.execute(f"SELECT id, nome FROM {tabela} ORDER BY id")  # tabela vem do código, não do usuário
+        cursor.execute(f"SELECT id, nome FROM {tabela} ORDER BY id")
         linhas = cursor.fetchall()
     ids = [linha["id"] for linha in linhas]
     print(f"{titulo}: " + ", ".join(f"{linha['id']}-{linha['nome']}" for linha in linhas))
@@ -107,7 +100,6 @@ def alterar(pg):
 
 
 def excluir(pg, mongo):
-    """Exclui o jogo no PostgreSQL e as avaliações dele no MongoDB (os dois bancos juntos)."""
     print("\n--- Excluir jogo ---")
     id_jogo = ler_int("Id do jogo: ", 1, 2_000_000_000)
     jogo = buscar_jogo(pg, id_jogo)

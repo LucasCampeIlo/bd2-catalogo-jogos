@@ -1,4 +1,3 @@
-"""Demonstração das regras do MongoDB: tentar inserir documentos inválidos e ver regras e índices."""
 import json
 from datetime import datetime, timezone
 
@@ -8,7 +7,6 @@ from avaliacoes import mostrar_erro_validacao
 
 
 def documento_valido():
-    """Um documento correto, usado como base para os testes inválidos."""
     return {
         "jogo_id": 1,
         "nick": "teste_valido",
@@ -20,7 +18,6 @@ def documento_valido():
 
 
 def casos_invalidos():
-    """Cada caso quebra uma regra diferente do $jsonSchema."""
     casos = []
 
     doc = documento_valido()
@@ -65,7 +62,6 @@ def tentar_invalido(mongo):
     print(json.dumps(documento, default=str, ensure_ascii=False)[:200])
     try:
         resultado = mongo.avaliacoes.insert_one(documento)
-        # não deveria acontecer: se acontecer, a validação não está ativa
         print("ATENÇÃO: o documento foi aceito. Rode o mongo/criar_colecao.js para ativar a validação.")
         mongo.avaliacoes.delete_one({"_id": resultado.inserted_id})
     except WriteError as erro:

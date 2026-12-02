@@ -1,9 +1,7 @@
-"""Gêneros e plataformas no PostgreSQL (as tabelas referenciadas pela chave estrangeira de jogos)."""
 import psycopg2
 
 from utils import ler_texto, ler_int, confirmar
 
-# nome da tabela -> colunas mostradas e pedidas no cadastro
 TABELAS = {
     "generos": ["nome"],
     "plataformas": ["nome", "fabricante"],
@@ -11,7 +9,6 @@ TABELAS = {
 
 
 def listar(pg, tabela):
-    # JOIN + GROUP BY: quantos jogos usam cada gênero/plataforma
     coluna_fk = "genero_id" if tabela == "generos" else "plataforma_id"
     colunas = ", ".join(f"t.{c}" for c in TABELAS[tabela])
     sql = f"""SELECT t.id, {colunas}, COUNT(j.id) AS qtd_jogos
@@ -53,7 +50,6 @@ def excluir(pg, tabela):
         pg.commit()
         print("Excluído." if apagados else "Id não encontrado.")
     except psycopg2.errors.ForeignKeyViolation:
-        # a chave estrangeira (ON DELETE RESTRICT) impede apagar o que ainda tem jogos
         pg.rollback()
         print("Não pode excluir: ainda existem jogos ligados a esse registro (chave estrangeira).")
 

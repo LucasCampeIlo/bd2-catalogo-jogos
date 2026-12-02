@@ -1,17 +1,5 @@
-// =====================================================================
-// Catálogo de Jogos - Banco de Dados II
-// Banco não relacional: MongoDB
-// Cria a coleção "avaliacoes" com validação $jsonSchema, os índices e dados de exemplo.
-//
-// No Docker este script roda sozinho na primeira vez que o container sobe.
-// Para rodar à mão:  mongosh "mongodb://localhost:27018" mongo/criar_colecao.js
-// =====================================================================
-
 db = db.getSiblingDB("catalogo");
 
-// ---------------------------------------------------------------------
-// 1. Regras de validação ($jsonSchema)
-// ---------------------------------------------------------------------
 const TAGS = ["divertido", "dificil", "historia", "graficos", "trilha_sonora",
               "multiplayer", "relaxante", "curto", "longo", "bugado"];
 
@@ -19,7 +7,6 @@ const validador = {
   $jsonSchema: {
     bsonType: "object",
     title: "Avaliação de um jogo",
-    // campos obrigatórios
     required: ["jogo_id", "nick", "nota", "recomenda", "data"],
     properties: {
       jogo_id: {
@@ -29,7 +16,6 @@ const validador = {
       },
       nick: {
         bsonType: "string",
-        // expressão regular: de 3 a 16 caracteres, só letras sem acento, números e _
         pattern: "^[A-Za-z0-9_]{3,16}$",
         description: "apelido do jogador: 3 a 16 letras, números ou _ (obrigatório)"
       },
@@ -68,7 +54,6 @@ const validador = {
   }
 };
 
-// cria a coleção com o validador; se ela já existir, só atualiza as regras (collMod)
 if (db.getCollectionNames().includes("avaliacoes")) {
   db.runCommand({ collMod: "avaliacoes", validator: validador,
                   validationLevel: "strict", validationAction: "error" });
@@ -79,26 +64,13 @@ if (db.getCollectionNames().includes("avaliacoes")) {
   print("Coleção avaliacoes criada com validação $jsonSchema.");
 }
 
-// ---------------------------------------------------------------------
-// 2. Índices
-// ---------------------------------------------------------------------
-// jogo_id: toda consulta da aplicação filtra ou agrupa as avaliações por jogo
-// (listar avaliações de um jogo, média por jogo, excluir as avaliações de um jogo).
-// Sem o índice o MongoDB lê a coleção inteira (COLLSCAN); com ele vai direto (IXSCAN).
 db.avaliacoes.createIndex({ jogo_id: 1 }, { name: "idx_jogo_id" });
 
-// jogo_id + nick único: o mesmo jogador não pode avaliar o mesmo jogo duas vezes.
 db.avaliacoes.createIndex({ jogo_id: 1, nick: 1 }, { name: "idx_jogo_nick_unico", unique: true });
 
 print("Índices: " + db.avaliacoes.getIndexes().map(i => i.name).join(", "));
 
-// ---------------------------------------------------------------------
-// 3. Dados de exemplo (só se a coleção estiver vazia)
-//    NumberInt(...) grava como inteiro: no mongosh um número puro vira double
-//    e seria recusado pela regra bsonType "int".
-// ---------------------------------------------------------------------
 if (db.avaliacoes.countDocuments() === 0) {
-  // [jogo_id, nick, nota, recomenda, tags, horas, comentario]
   const exemplos = [
     [1,  "geralt_fan",   5, true,  ["historia", "longo", "graficos"], 160, "Melhor RPG que já joguei."],
     [1,  "kardz",        5, true,  ["historia", "trilha_sonora"],     120, "As side quests são melhores que muitos jogos inteiros."],
@@ -140,9 +112,9 @@ if (db.avaliacoes.countDocuments() === 0) {
       recomenda: recomenda,
       tags: tags,
       horas_jogadas: NumberInt(horas),
-      data: new Date(Date.UTC(2026, 8, 1 + i))   // setembro a outubro de 2026
+      data: new Date(Date.UTC(2026, 8, 1 + i))
     };
-    if (comentario) doc.comentario = comentario;   // comentário é opcional
+    if (comentario) doc.comentario = comentario;
     return doc;
   });
 

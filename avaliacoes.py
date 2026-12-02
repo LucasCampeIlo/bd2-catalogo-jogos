@@ -1,8 +1,3 @@
-"""Avaliações no MongoDB: cadastrar, listar, alterar e excluir documentos.
-
-Cada avaliação guarda o jogo_id do PostgreSQL. Antes de cadastrar, a aplicação
-confere no PostgreSQL se o jogo existe (o MongoDB não tem chave estrangeira).
-"""
 from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError, WriteError
@@ -15,7 +10,6 @@ TAGS = ["divertido", "dificil", "historia", "graficos", "trilha_sonora",
 
 
 def pedir_jogo(pg):
-    """Lê um id e confere no PostgreSQL se o jogo existe."""
     id_jogo = ler_int("Id do jogo: ", 1, 2_000_000_000)
     jogo = buscar_jogo(pg, id_jogo)
     if jogo is None:
@@ -45,7 +39,6 @@ def mostrar_avaliacoes(avaliacoes):
 
 
 def buscar_do_jogo(mongo, id_jogo):
-    # usa o índice idx_jogo_id
     return list(mongo.avaliacoes.find({"jogo_id": id_jogo}).sort("data", -1))
 
 
@@ -65,7 +58,6 @@ def ler_tags(padrao=None):
 
 
 def mostrar_erro_validacao(erro):
-    """Mostra por que o MongoDB recusou o documento ($jsonSchema)."""
     print("\nO MongoDB RECUSOU o documento (Document failed validation).")
     detalhes = (erro.details or {}).get("errInfo", {}).get("details", {})
     for regra in detalhes.get("schemaRulesNotSatisfied", []):
@@ -98,7 +90,7 @@ def cadastrar(pg, mongo):
         "data": datetime.now(timezone.utc),
     }
     if comentario:
-        documento["comentario"] = comentario  # campo opcional: só grava se tiver
+        documento["comentario"] = comentario
 
     try:
         resultado = mongo.avaliacoes.insert_one(documento)
@@ -149,7 +141,7 @@ def alterar(pg, mongo):
     try:
         mongo.avaliacoes.update_one({"_id": av["_id"]}, operacao)
         print("Avaliação alterada.")
-    except WriteError as erro:  # o $jsonSchema também vale para o update
+    except WriteError as erro:
         mostrar_erro_validacao(erro)
 
 

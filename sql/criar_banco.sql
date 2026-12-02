@@ -1,10 +1,3 @@
--- =====================================================================
--- Catálogo de Jogos - Banco de Dados II
--- Banco relacional: PostgreSQL
--- 3 tabelas relacionadas: generos, plataformas e jogos (com 2 chaves estrangeiras)
--- No Docker este script roda sozinho na primeira vez que o container sobe.
--- =====================================================================
-
 CREATE TABLE IF NOT EXISTS generos (
     id   SERIAL      PRIMARY KEY,
     nome VARCHAR(40) NOT NULL UNIQUE
@@ -25,9 +18,6 @@ CREATE TABLE IF NOT EXISTS jogos (
     plataforma_id  INTEGER      NOT NULL REFERENCES plataformas (id) ON DELETE RESTRICT
 );
 
--- ---------------------------------------------------------------------
--- Dados de exemplo (só entram se as tabelas estiverem vazias)
--- ---------------------------------------------------------------------
 INSERT INTO generos (nome)
 SELECT nome FROM (VALUES ('RPG'), ('Aventura'), ('Ação'), ('Plataforma'), ('Roguelike'),
                          ('Simulação'), ('Puzzle'), ('Corrida'), ('Esporte'), ('Tiro')) AS g(nome)
@@ -38,8 +28,6 @@ SELECT nome, fabricante FROM (VALUES ('PC', 'Diversos'), ('PlayStation', 'Sony')
                                      ('Xbox', 'Microsoft'), ('Nintendo Switch', 'Nintendo')) AS p(nome, fabricante)
 WHERE NOT EXISTS (SELECT 1 FROM plataformas);
 
--- genero_id: 1 RPG, 2 Aventura, 3 Ação, 4 Plataforma, 5 Roguelike, 6 Simulação, 7 Puzzle, 8 Corrida, 9 Esporte, 10 Tiro
--- plataforma_id: 1 PC, 2 PlayStation, 3 Xbox, 4 Nintendo Switch
 INSERT INTO jogos (nome, ano_lancamento, preco, genero_id, plataforma_id)
 SELECT * FROM (VALUES
     ('The Witcher 3: Wild Hunt',  2015,  79.99, 1, 1),

@@ -1,8 +1,4 @@
-"""Funções auxiliares para ler dados do teclado com validação."""
-
-
 def ler_texto(mensagem, padrao=None, obrigatorio=True):
-    """Lê um texto. Com padrao, Enter mantém o valor atual."""
     while True:
         texto = input(mensagem).strip()
         if texto:
@@ -15,7 +11,6 @@ def ler_texto(mensagem, padrao=None, obrigatorio=True):
 
 
 def ler_int(mensagem, minimo, maximo, padrao=None):
-    """Lê um inteiro entre minimo e maximo."""
     while True:
         texto = input(mensagem).strip()
         if not texto and padrao is not None:
@@ -31,7 +26,6 @@ def ler_int(mensagem, minimo, maximo, padrao=None):
 
 
 def ler_float(mensagem, minimo, maximo, padrao=None):
-    """Lê um número decimal (aceita vírgula) entre minimo e maximo."""
     while True:
         texto = input(mensagem).strip().replace(",", ".")
         if not texto and padrao is not None:
